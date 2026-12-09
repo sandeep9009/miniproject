@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Student Planner</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fb;
+    color: #20243a;
+}
+
+header {
+    background: #242b55;
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 { font-size: 23px; }
+
+header span { color: #a9b5ff; }
+
+.container {
+    padding: 30px 6%;
+    max-width: 1400px;
+    margin: auto;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card, .panel {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px #1720440c;
+}
+
+.stat-number {
+    font-size: 29px;
+    font-weight: bold;
+    margin-top: 12px;
+    color: #5967d9;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.panel h2 {
+    margin-bottom: 18px;
+    font-size: 19px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #dfe2ed;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+}
+
+button {
+    border: none;
+    padding: 11px 16px;
+    background: #5967d9;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #414ebc;
+}
+
+.subject-item, .task-item {
+    padding: 14px;
+    border: 1px solid #edf0f6;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.task-item.done {
+    opacity: .6;
+    background: #f1fff5;
+}
+
+.task-item.done .task-name {
+    text-decoration: line-through;
+}
+
+.small {
+    font-size: 12px;
+    color: #777;
+    margin-top: 5px;
+}
+
+.delete {
+    background: #e85d75;
+    padding: 8px 10px;
+}
+
+.complete {
+    background: #2aa876;
+    padding: 8px 10px;
+}
+
+.progress-bg {
+    height: 12px;
+    background: #e9ebf4;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #5967d9;
+    width: 0%;
+    transition: .3s;
+}
+
+.ai-panel {
+    margin-top: 20px;
+    background: linear-gradient(120deg, #242b55, #5967d9);
+    color: white;
+}
+
+.ai-panel textarea {
+    margin-top: 12px;
+}
+
+.ai-panel button {
+    background: #fff;
+    color: #343e91;
+}
+
+#aiResult {
+    margin-top: 16px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #888;
+}
+
+@media(max-width: 800px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .layout { grid-template-columns: 1fr; }
+    header { gap: 10px; }
+}
+
+@media(max-width: 450px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .container { padding: 20px 4%; }
+    .subject-item, .task-item { flex-wrap: wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🎓 Study<span>AI</span></h2>
+    <div>Student Dashboard</div>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome back, Student! 👋</h1>
+        <p>Organize your learning. Stay focused. Achieve more.</p>
+    </div>
+
+    <div class="stats">
+        <div class="card">
+            <p>Total Subjects</p>
+            <div class="stat-number" id="subjectCount">0</div>
+        </div>
+
+        <div class="card">
+            <p>Total Assignments</p>
+            <div class="stat-number" id="taskCount">0</div>
+        </div>
+
+        <div class="card">
+            <p>Completed</p>
+            <div class="stat-number" id="completedCount">0</div>
+        </div>
+
+        <div class="card">
+            <p>Study Progress</p>
+            <div class="stat-number" id="progress">0%</div>
+        </div>
+    </div>
+
+    <div class="layout">
+
+        <!-- SUBJECTS -->
+        <div class="panel">
+            <h2>📚 My Subjects</h2>
+
+            <input id="subjectName"
+                   placeholder="Enter subject name">
+
+            <button onclick="addSubject()">+ Add Subject</button>
+
+            <div id="subjects" style="margin-top:20px"></div>
+        </div>
+
+        <!-- ASSIGNMENTS -->
+        <div class="panel">
+            <h2>📝 Assignments & Tasks</h2>
+
+            <input id="taskName"
+                   placeholder="Assignment title">
+
+            <select id="taskSubject">
+                <option value="">Select subject</option>
+            </select>
+
+            <input id="taskDate" type="date">
+
+            <select id="priority">
+                <option value="Low">Low Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="High">High Priority</option>
+            </select>
+
+            <button onclick="addTask()">+ Add Assignment</button>
+
+            <div id="tasks" style="margin-top:20px"></div>
+        </div>
+
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="panel" style="margin-top:20px">
+        <h2>📊 Overall Study Progress</h2>
+        <div id="progressText">0% Completed</div>
+
+        <div class="progress-bg">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <!-- AI ASSISTANT -->
+    <div class="panel ai-panel">
+        <h2>🤖 AI Study Assistant</h2>
+
+        <p>Ask for a study plan, revision schedule,
+        assignment ideas, or productivity tips.</p>
+
+        <textarea id="aiQuestion" rows="3"
+        placeholder="Example: Create a 7-day study plan for my exams..."></textarea>
+
+        <button onclick="askAI()">Generate Study Advice ✨</button>
+
+        <div id="aiResult"></div>
+    </div>
+
+</div>
+
+<footer>
+    StudyAI © 2026 | Your personal student productivity planner
+</footer>
+
+<script>
+
+let subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveData() {
+    localStorage.setItem("subjects", JSON.stringify(subjects));
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addSubject() {
+    const input = document.getElementById("subjectName");
+    const name = input.value.trim();
+
+    if (!name) return alert("Enter a subject name!");
+
+    subjects.push({
+        id: Date.now(),
+        name: name
+    });
+
+    input.value = "";
+    saveData();
+    render();
+}
+
+function deleteSubject(id) {
+    subjects = subjects.filter(s => s.id !== id);
+    saveData();
+    render();
+}
+
+function addTask() {
+    const name = document.getElementById("taskName").value.trim();
+    const subject = document.getElementById("taskSubject").value;
+    const date = document.getElementById("taskDate").value;
+    const priority = document.getElementById("priority").value;
+
+    if (!name || !subject || !date) {
+        return alert("Please complete all assignment fields!");
+    }
+
+    tasks.push({
+        id: Date.now(),
+        name,
+        subject,
+        date,
+        priority,
+        done: false
+    });
+
+    document.getElementById("taskName").value = "";
+    document.getElementById("taskDate").value = "";
+
+    saveData();
+    render();
+}
+
+function toggleTask(id) {
+    tasks = tasks.map(t =>
+        t.id === id ? {...t, done: !t.done} : t
+    );
+
+    saveData();
+    render();
+}
+
+function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    saveData();
+    render();
+}
+
+function render() {
+
+    const subjectsDiv = document.getElementById("subjects");
+    const tasksDiv = document.getElementById("tasks");
+    const subjectSelect = document.getElementById("taskSubject");
+
+    subjectsDiv.innerHTML = "";
+    tasksDiv.innerHTML = "";
+    subjectSelect.innerHTML = '<option value="">Select subject</option>';
+
+    subjects.forEach(s => {
+        subjectsDiv.innerHTML += `
+            <div class="subject-item">
+                <strong>📘 ${escapeHTML(s.name)}</strong>
+                <button class="delete"
+                    onclick="deleteSubject(${s.id})">Delete</button>
+            </div>`;
+
+        subjectSelect.innerHTML += `
+            <option value="${escapeHTML(s.name)}">
+                ${escapeHTML(s.name)}
+            </option>`;
+    });
+
+    tasks.sort((a,b) => a.date.localeCompare(b.date));
+
+    tasks.forEach(t => {
+        tasksDiv.innerHTML += `
+            <div class="task-item ${t.done ? 'done' : ''}">
+                <div>
+                    <strong class="task-name">${escapeHTML(t.name)}</strong>
+                    <div class="small">
+                        ${escapeHTML(t.subject)} · Due: ${escapeHTML(t.date)}
+                    </div>
+                    <div class="small">
+                        Priority: ${escapeHTML(t.priority)}
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:6px">
+                    <button class="complete"
+                        onclick="toggleTask(${t.id})">
+                        ${t.done ? 'Undo' : 'Done'}
+                    </button>
+
+                    <button class="delete"
+                        onclick="deleteTask(${t.id})">
+                        ✕
+                    </button>
+                </div>
+            </div>`;
+    });
+
+    const completed = tasks.filter(t => t.done).length;
+    const percentage = tasks.length
+        ? Math.round(completed / tasks.length * 100)
+        : 0;
+
+    document.getElementById("subjectCount").textContent = subjects.length;
+    document.getElementById("taskCount").textContent = tasks.length;
+    document.getElementById("completedCount").textContent = completed;
+    document.getElementById("progress").textContent = percentage + "%";
+    document.getElementById("progressText").textContent =
+        percentage + "% Completed";
+    document.getElementById("progressBar").style.width =
+        percentage + "%";
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+// Basic offline study assistant
+function askAI() {
+    const question = document.getElementById("aiQuestion").value.trim();
+    const result = document.getElementById("aiResult");
+
+    if (!question) return alert("Ask me something first!");
+
+    const pending = tasks.filter(t => !t.done);
+    const urgent = pending.filter(t => t.priority === "High");
+
+    let advice = "✨ YOUR STUDY PLAN\n\n";
+    advice += "Your question: " + question + "\n\n";
+    advice += "📚 Subjects: " + subjects.map(s => s.name).join(", ") + "\n";
+    advice += "📝 Pending assignments: " + pending.length + "\n";
+    advice += "🔥 High priority assignments: " + urgent.length + "\n\n";
+
+    advice += "RECOMMENDED ACTIONS:\n";
+
+    if (pending.length) {
+        advice += "1. Start with your earliest deadline.\n";
+        advice += "2. Prioritize high-priority assignments.\n";
+        advice += "3. Study in focused 25-minute sessions.\n";
+        advice += "4. Take 5-minute breaks between sessions.\n";
+    } else {
+        advice += "1. Great job! All assignments are completed.\n";
+        advice += "2. Review your subjects and prepare for upcoming exams.\n";
+    }
+
+    advice += "\nRemember: Consistency is better than cramming! 💪";
+
+    result.textContent = advice;
+}
+
+render();
+
+</script>
+
+</body>
+</html>
